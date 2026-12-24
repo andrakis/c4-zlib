@@ -9,15 +9,19 @@ Upstream's files are as they are, `zconf.h` too. c4lc compiles every unit of
 the library as it comes, at 32 and at 64 bits, with what zlib's own
 `./configure` would give a Unix, as `-D`s (`ZL_DEFS` in `c4.mk`):
 
-- `STDC`: c4lc defines neither `__STDC__` nor `__STDC_VERSION__`, from
-  which `zconf.h` would learn it. Without it zlib takes the compiler for a
-  pre-ANSI one: `zconf.h` defines `const` away in every file that includes
-  `zlib.h`, and `gzprintf` is a stub that writes nothing.
-- `HAVE_UNISTD_H=1`, `HAVE_STDARG_H=1`: `read`, `write`, `lseek` and
-  `close` declared, not implicit (at 64 bits an implicit `lseek` would lose
-  the top half of its answer), and `gzprintf` variadic.
-- `HAVE_VSNPRINTF`: `gzprintf` by `vsnprintf`, which C4IX's libc has;
-  zlib looks for it by `__STDC_VERSION__`.
+- `HAVE_UNISTD_H=1`: `unistd.h` included, for `read`, `write`, `lseek`
+  and `close` (C4IX's libc declares them in `stdio.h` too; gcc's reference
+  build needs it).
+- `HAVE_STDARG_H=1`: `gzprintf` variadic.
+
+What zlib learns from the compiler, c4lc says: `__STDC__` is 1, so
+`zconf.h` defines `STDC` and keeps `const`, and `__STDC_VERSION__` is
+199901L, so `gzprintf` writes by `vsnprintf`, which C4IX's libc has. Until
+c4lc predefined them (c4's c4lc-design 14.32) the port gave `-D STDC` and
+`-D HAVE_VSNPRINTF` instead; without those zlib took c4lc for a pre-ANSI
+compiler, defined `const` away in every file that includes `zlib.h`, and
+made `gzprintf` a stub that writes nothing. Each unit compiles to the same
+bytes now with or without the two, and with or without any `-D` at all.
 
 At 64 bits, also `Z_TESTW=8`: crc32 reads its input a word at a time, and
 for a compiler that is neither `__x86_64__` nor `__aarch64__` the word is a

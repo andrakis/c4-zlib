@@ -13,7 +13,7 @@ ZL        := ports/zlib
 ZL_UNITS  := $(shell cat $(ZL)/c4/units.txt)
 ZL_HDRS   := $(wildcard $(ZL)/*.h) \
              $(wildcard src/c4ix/libc/include/*.h src/c4ix/libc/include/sys/*.h)
-ZL_DEFS   := -D STDC -D HAVE_UNISTD_H=1 -D HAVE_STDARG_H=1 -D HAVE_VSNPRINTF
+ZL_DEFS   := -D HAVE_UNISTD_H=1 -D HAVE_STDARG_H=1
 ZL_CFLAGS := -I $(ZL) $(ZL_DEFS)
 ZL_FLAGS  := -O $(IMG_G) -mfuse -conforming -fno-builtin -c -D __C4IX_UNSIGNED_SIZE_T=2 $(ZL_CFLAGS) -I src/c4ix/libc/include
 define ZL_RULES
