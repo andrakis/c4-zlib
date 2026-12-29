@@ -30,13 +30,24 @@ for a compiler that is neither `__x86_64__` nor `__aarch64__` the word is a
 CRC of more than a few bytes is wrong. `Z_TESTW=8`, zlib's own switch, makes
 the word an 8-byte `unsigned long`, as on x86-64.
 
+At 64 bits there is an LP64 copy too (c4's plan-lp64 L8c): the same units
+compiled `-mlp64`, where an `int` and an `unsigned` are 4 bytes and `long`
+and pointers 8, as gcc -m64's, in `.zlib/lp64`, for LP64 programs, which
+link it with `/lib/lp64/libc.c4s` (c4rlink refuses a mix of the models).
+c4pc's 64-bit disk keeps it beside libc's LP64 copy, as it keeps the ILP64
+one beside libc. It takes `Z_TESTW=8` as well, which it no longer needs (its
+`unsigned` is 4 bytes) but which gives it x86-64's 8-byte word. The units
+compile with `-D __C4IX_UNSIGNED_SIZE_T=2` in all three, which under
+`-mlp64` changes nothing: `size_t` is `unsigned long` there anyway.
+
 A port that uses zlib compiles with `$(ZL_CFLAGS)` (`-I ports/zlib` and
 `ZL_DEFS`), so that `zlib.h` means the same there. `make test-zlib`
-(`c4/tests`) holds both word sizes to gcc's answers. The port is:
+(`c4/tests`) holds both word sizes, and the LP64 copy, to gcc's answers. The
+port is:
 
 | path | what it is |
 |---|---|
-| `c4.mk` | c4's rules: the library's units by c4lc for 32 and 64 bits (`.zlib/32`, `.zlib/64`) and by `gcc -m32` for the reference (`.zlib/host`) |
+| `c4.mk` | c4's rules: the library's units by c4lc for 32 and 64 bits (`.zlib/32`, `.zlib/64`), LP64 at 64 (`.zlib/lp64`), and by `gcc -m32` for the reference (`.zlib/host`) |
 | `c4-images.sh` | its part of c4's image builds: the library kept beside libc |
 | `c4/units.txt` | the units: all of the library's (`contrib/`, `examples/` and `test/` are not built) |
 | `c4/tests` | `ztest.c`, `test-zlib.sh`, and `mkdisk.py` (pcre2's, for this program) |
